@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#6D5EF6" />
+<title>TimeX — Relógio &amp; Personalização</title>
+<link rel="manifest" href="timex.webmanifest" />
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+<link rel="icon" type="image/svg+xml" href="icons/timex-icon.svg" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="TimeX" />
+<meta name="description" content="Relógio, alarmes, cronômetro, timer e relógio mundial com personalização premium. Funciona offline." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&family=DM+Mono:wght@400;500&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   TimeX — Design System (tokens)
+   ============================================================ */
+:root{
+  --accent:#6D5EF6;
+  --accent-2:#F45B9C;
+  --accent-soft:rgba(109,94,246,.16);
+
+  --radius:22px;
+  --radius-sm:14px;
+  --radius-lg:30px;
+
+  --font-ui:'Inter',system-ui,-apple-system,sans-serif;
+  --font-display:'Sora',system-ui,sans-serif;
+  --font-clock:'Sora',system-ui,sans-serif;
+
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --dur:.35s;
+
+  /* filtros de fundo (personalização) */
+  --bg-blur:0px;
+  --bg-bright:1;
+  --bg-contrast:1;
+  --bg-sat:1;
+  --bg-dim:0;
+
+  --glass-alpha:.55;
+  --glass-blur:22px;
+}
+
+html[data-theme="dark"]{
+  --bg:#0B0B12;
+  --bg-2:#14141F;
+  --surface:rgba(30,30,44,var(--glass-alpha));
+  --surface-solid:#1B1B29;
+  --surface-2:rgba(255,255,255,.05);
+  --ink:#F4F5FB;
+  --ink-2:#B9BCD0;
+  --muted:#7A7E97;
+  --line:rgba(255,255,255,.09);
+  --nav-bg:rgba(18,18,28,.72);
+  --shadow:0 18px 50px -20px rgba(0,0,0,.7);
+}
+html[data-theme="light"]{
+  --bg:#EEF0F7;
+  --bg-2:#F7F8FC;
+  --surface:rgba(255,255,255,var(--glass-alpha));
+  --surface-solid:#FFFFFF;
+  --surface-2:rgba(15,20,45,.04);
+  --ink:#10131F;
+  --ink-2:#454B63;
+  --muted:#8A90A6;
+  --line:rgba(10,15,40,.09);
+  --nav-bg:rgba(255,255,255,.72);
+  --shadow:0 18px 50px -22px rgba(30,35,70,.35);
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  font-family:var(--font-ui);
+  color:var(--ink);
+  background:var(--bg);
+  overflow:hidden;
+  overscroll-behavior:none;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Fundo dinâmico (imagem/gradiente + filtros) */
+#bgLayer{
+  position:fixed;inset:0;z-index:-2;
+  background-size:cover;background-position:center;
+  transition:background var(--dur) var(--ease);
+}
+#bgLayer.filtered{
+  filter:blur(var(--bg-blur)) brightness(var(--bg-bright)) contrast(var(--bg-contrast)) saturate(var(--bg-sat));
+}
+#bgDim{position:fixed;inset:0;z-index:-1;background:#000;opacity:var(--bg-dim);transition:opacity var(--dur) var(--ease)}
+
+/* ============================================================
+   Layout
+   ============================================================ */
+#app{height:100dvh;display:flex;flex-direction:column;position:relative}
+main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 8px) 18px 96px}
+main::-webkit-scrollbar{width:0}
+
+.screen{display:none;animation:fade .4s var(--ease)}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 14px}
+.topbar h1{font-family:var(--font-display);font-size:22px;font-weight:800;margin:0;letter-spacing:-.5px}
+.topbar h1 span{background:linear-gradient(135deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sub{color:var(--muted);font-size:12.5px;font-weight:500}
+
+/* Cards / glass */
+.card{
+  background:var(--surface);
+  backdrop-filter:blur(var(--glass-blur)) saturate(1.4);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.4);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:16px;
+}
+.card + .card{margin-top:14px}
+
+/* Botões */
+.btn{
+  font-family:var(--font-ui);font-weight:600;font-size:15px;
+  border:none;border-radius:var(--radius-sm);padding:13px 18px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .15s var(--ease),filter .2s,background .2s,opacity .2s;
+  color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+}
+.btn:active{transform:scale(.95)}
+.btn.ghost{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:linear-gradient(135deg,#F43F5E,#F97316)}
+.btn.block{width:100%}
+.btn.icon{padding:11px;border-radius:50%;width:44px;height:44px}
+.btn.sm{padding:9px 13px;font-size:13.5px;border-radius:11px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;transition:all .2s var(--ease);white-space:nowrap}
+.pill.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+
+.icon-svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ============================================================
+   Tela Relógio
+   ============================================================ */
+#clockStage{
+  min-height:min(58vh,520px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;gap:14px;padding:20px 0;
+  user-select:none;
+}
+.clock-meta{display:flex;flex-direction:column;gap:4px;align-items:center}
+.clock-date{font-size:16px;font-weight:600;color:var(--ink-2);letter-spacing:.2px}
+.clock-city{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.next-alarm{margin-top:6px;font-size:13px;color:var(--ink-2);display:inline-flex;align-items:center;gap:7px;background:var(--surface-2);border:1px solid var(--line);padding:8px 14px;border-radius:999px;backdrop-filter:blur(10px)}
+
+/* Digital */
+.c-digital .time{font-family:var(--font-clock);font-weight:800;font-size:clamp(58px,20vw,108px);line-height:.95;letter-spacing:-3px;display:flex;align-items:baseline;gap:2px}
+.c-digital .sec{font-size:.42em;color:var(--accent);font-weight:700;margin-left:4px}
+.c-digital .ampm{font-size:.26em;color:var(--muted);font-weight:600;margin-left:6px}
+
+/* LED / Orbitron */
+.c-led .time{font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(50px,17vw,92px);color:var(--accent);text-shadow:0 0 18px var(--accent-soft),0 0 40px var(--accent-soft);letter-spacing:2px}
+.c-led .sec{font-size:.42em;opacity:.7}
+.c-led .ampm{font-size:.28em;color:var(--muted)}
+
+/* Neon */
+.c-neon .time{font-family:'Poppins',sans-serif;font-weight:700;font-size:clamp(52px,17vw,94px);color:#fff;
+  text-shadow:0 0 6px #fff,0 0 14px var(--accent-2),0 0 30px var(--accent-2),0 0 60px var(--accent);letter-spacing:1px}
+.c-neon .sec{font-size:.42em}
+.c-neon .ampm{font-size:.26em;color:#fff;text-shadow:0 0 10px var(--accent)}
+
+/* AMOLED / minimalista puro */
+.c-amoled .time{font-family:var(--font-clock);font-weight:300;font-size:clamp(56px,19vw,104px);color:#fff;letter-spacing:-2px}
+.c-amoled .sec{font-size:.4em;color:var(--accent);font-weight:600}
+.c-amoled .ampm{font-size:.24em;color:#555}
+
+/* Minimalista */
+.c-min .time{font-family:'Inter',sans-serif;font-weight:200;font-size:clamp(58px,20vw,110px);letter-spacing:-4px}
+.c-min .sec{display:none}
+.c-min .ampm{font-size:.22em;color:var(--muted);font-weight:500}
+
+/* Retrô mono */
+.c-retro .time{font-family:'DM Mono',monospace;font-weight:500;font-size:clamp(46px,15vw,84px);color:#7CFC98;background:#0c130d;padding:18px 26px;border-radius:14px;box-shadow:inset 0 0 30px rgba(124,252,152,.15),0 10px 30px rgba(0,0,0,.4);letter-spacing:2px;border:1px solid rgba(124,252,152,.25)}
+.c-retro .sec{opacity:.75}
+.c-retro .ampm{font-size:.3em;opacity:.6}
+
+/* Flip clock */
+.c-flip .time{display:flex;gap:8px;align-items:center;font-family:var(--font-clock)}
+.flip-group{display:flex;gap:5px}
+.flip-card{position:relative;background:linear-gradient(180deg,#26263a,#191926);color:#fff;font-weight:700;font-size:clamp(44px,15vw,84px);width:.7em;height:1.25em;line-height:1.25em;border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.45);overflow:hidden;text-align:center}
+.flip-card::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.55)}
+.flip-colon{font-weight:800;font-size:clamp(38px,12vw,64px);color:var(--accent);align-self:center}
+html[data-theme="light"] .flip-card{background:linear-gradient(180deg,#fff,#e6e8f2);color:#1a1d2b}
+
+/* Analógico (SVG) */
+.c-analog svg{width:min(72vw,300px);height:min(72vw,300px);filter:drop-shadow(0 20px 40px rgba(0,0,0,.35))}
+.analog-face{fill:var(--surface-solid)}
+.analog-ring{stroke:var(--line);fill:none;stroke-width:2}
+.analog-tick{stroke:var(--ink-2)}
+.analog-tick.major{stroke:var(--ink)}
+.hand-h,.hand-m{stroke:var(--ink);stroke-linecap:round}
+.hand-s{stroke:var(--accent-2);stroke-linecap:round}
+.analog-cap{fill:var(--accent)}
+
+/* ============================================================
+   Listas (alarmes / timers / cidades)
+   ============================================================ */
+.list{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:14px}
+.row .grow{flex:1;min-width:0}
+.row-title{font-weight:600;font-size:15.5px;display:flex;align-items:center;gap:8px}
+.row-sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+.big-time{font-family:var(--font-display);font-weight:700;font-size:30px;letter-spacing:-.5px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+
+/* Switch */
+.switch{position:relative;width:50px;height:30px;flex:none;cursor:pointer}
+.switch input{opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.switch .track{position:absolute;inset:0;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;transition:.25s var(--ease)}
+.switch .thumb{position:absolute;top:3px;left:3px;width:24px;height:24px;background:#fff;border-radius:50%;transition:.25s var(--ease);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.switch input:checked ~ .track{background:linear-gradient(135deg,var(--accent),var(--accent-2));border-color:transparent}
+.switch input:checked ~ .thumb{transform:translateX(20px)}
+
+.empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:14px}
+.empty .icon-svg{width:40px;height:40px;opacity:.4;margin-bottom:10px}
+
+/* Segmented (ferramentas) */
+.seg{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin-bottom:16px}
+.seg button{flex:1;border:none;background:transparent;color:var(--ink-2);font-weight:600;font-size:13.5px;padding:9px;border-radius:10px;cursor:pointer;transition:.2s var(--ease)}
+.seg button.active{background:var(--surface-solid);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+
+/* Cronômetro / timer displays */
+.mono-time{font-family:'Sora',var(--font-clock);font-variant-numeric:tabular-nums;font-weight:700;text-align:center}
+#swDisplay{font-size:clamp(46px,15vw,72px);letter-spacing:-1px;margin:10px 0}
+#swDisplay .ms{font-size:.5em;color:var(--accent)}
+.laps{max-height:220px;overflow-y:auto;margin-top:14px}
+.lap{display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;font-size:14px}
+.lap .n{color:var(--muted)}
+.lap.best{color:#34D399}.lap.worst{color:#F87171}
+
+.timer-ring{position:relative;width:min(66vw,260px);height:min(66vw,260px);margin:6px auto}
+.timer-ring svg{transform:rotate(-90deg);width:100%;height:100%}
+.timer-ring .bg{stroke:var(--surface-2)}
+.timer-ring .fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .5s linear}
+.timer-ring .lbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.timer-ring .lbl .t{font-size:clamp(30px,10vw,46px)}
+
+/* Grade de presets */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.preset{background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center;cursor:pointer;transition:.2s var(--ease)}
+.preset:active{transform:scale(.95)}
+.preset .e{font-size:26px}
+.preset .n{font-size:12.5px;font-weight:600;margin-top:6px}
+.preset .d{font-size:11px;color:var(--muted)}
+
+/* Personalização */
+.swatches{display:flex;gap:12px;flex-wrap:wrap}
+.sw{width:42px;height:42px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:.2s var(--ease)}
+.sw.active{border-color:var(--ink);transform:scale(1.08)}
+.bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:10px}
+.bg-opt{aspect-ratio:1;border-radius:14px;cursor:pointer;border:3px solid transparent;background-size:cover;background-position:center;transition:.2s var(--ease);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:10px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.bg-opt.active{border-color:var(--ink)}
+.style-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.style-opt{padding:14px 6px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);text-align:center;cursor:pointer;font-size:13px;font-weight:600;transition:.2s var(--ease)}
+.style-opt.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent}
+.slider-row{display:flex;align-items:center;gap:12px;margin:12px 0}
+.slider-row label{font-size:13px;color:var(--ink-2);width:88px;flex:none;font-weight:500}
+input[type=range]{flex:1;accent-color:var(--accent);height:4px}
+.field{margin:12px 0}
+.field label{display:block;font-size:12.5px;color:var(--ink-2);font-weight:600;margin-bottom:7px}
+.field input[type=text],.field input[type=time],.field input[type=number],.field select{
+  width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+  background:var(--surface-2);color:var(--ink);font-family:var(--font-ui);font-size:15px;
+}
+.days{display:flex;gap:6px;justify-content:space-between}
+.day{flex:1;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);font-size:12px;font-weight:600;cursor:pointer;color:var(--ink-2);transition:.2s}
+.day.on{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent}
+.emoji-row{display:flex;gap:8px;flex-wrap:wrap}
+.emoji-row span{font-size:22px;padding:6px 8px;border-radius:10px;cursor:pointer;border:2px solid transparent}
+.emoji-row span.on{border-color:var(--accent);background:var(--accent-soft)}
+
+/* Bottom nav */
+nav.tabbar{
+  position:fixed;bottom:0;left:0;right:0;z-index:20;
+  display:flex;justify-content:space-around;align-items:center;
+  padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);
+  background:var(--nav-bg);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);
+  border-top:1px solid var(--line);
+}
+.tab{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);font-size:10px;font-weight:600;cursor:pointer;padding:6px 0;transition:color .2s}
+.tab .icon-svg{width:24px;height:24px;transition:transform .25s var(--ease)}
+.tab.active{color:var(--accent)}
+.tab.active .icon-svg{transform:translateY(-2px) scale(1.08)}
+
+/* Modal / sheet */
+.sheet-wrap{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center}
+.sheet-wrap.open{display:flex}
+.sheet-back{position:absolute;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);animation:fade .3s}
+.sheet{position:relative;width:100%;max-width:560px;max-height:88vh;overflow-y:auto;background:var(--surface-solid);border-radius:26px 26px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 22px);box-shadow:0 -20px 60px rgba(0,0,0,.4);animation:slideUp .4s var(--ease)}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+.sheet h2{font-family:var(--font-display);margin:0 0 4px;font-size:20px}
+.sheet-grab{width:40px;height:4px;border-radius:99px;background:var(--line);margin:0 auto 16px}
+
+/* Toast */
+#toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface-solid);color:var(--ink);border:1px solid var(--line);padding:12px 20px;border-radius:14px;font-size:14px;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.3s var(--ease);z-index:60}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Overlay de alarme disparando */
+#alarmFire{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:linear-gradient(160deg,var(--accent),var(--accent-2));color:#fff;text-align:center;padding:24px}
+#alarmFire.show{display:flex;animation:fade .4s}
+#alarmFire .big{font-size:64px}
+#alarmFire .t{font-family:var(--font-display);font-size:clamp(52px,18vw,86px);font-weight:800}
+#alarmFire .n{font-size:20px;opacity:.9}
+.pulse{animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);vertical-align:middle;margin-left:6px}
+.section-title{font-family:var(--font-display);font-weight:700;font-size:15px;margin:20px 2px 10px}
+@media(min-width:640px){main{max-width:600px;margin:0 auto}}
+</style>
+</head>
+<body>
+<div id="bgLayer"></div>
+<div id="bgDim"></div>
+
+<div id="app">
+  <main>
+    <!-- ===================== RELÓGIO ===================== -->
+    <section class="screen active" id="scr-clock" data-title="Relógio">
+      <div class="chips" id="clockStyleChips"></div>
+      <div id="clockStage" class="c-digital">
+        <div class="time" id="clockTime">--:--</div>
+        <div class="clock-meta">
+          <div class="clock-date" id="clockDate">—</div>
+          <div class="clock-city"><svg class="icon-svg" style="width:14px;height:14px"><use href="#i-pin"/></svg><span id="clockCity">—</span></div>
+        </div>
+        <div class="next-alarm" id="nextAlarm" style="display:none"></div>
+      </div>
+    </section>
+
+    <!-- ===================== ALARMES ===================== -->
+    <section class="screen" id="scr-alarms" data-title="Alarmes">
+      <div class="topbar"><div><h1>Alarmes</h1><div class="sub" id="alarmsSub">Nenhum alarme</div></div>
+        <button class="btn icon" id="addAlarm"><svg class="icon-svg"><use href="#i-plus"/></svg></button>
+      </div>
+      <div class="list" id="alarmsList"></div>
+    </section>
+
+    <!-- ===================== FERRAMENTAS ===================== -->
+    <section class="screen" id="scr-tools" data-title="Ferramentas">
+      <div class="topbar"><div><h1>Ferramentas</h1><div class="sub">Cronômetro · Timer · Mundial</div></div></div>
+      <div class="seg" id="toolSeg">
+        <button class="active" data-tool="sw">Cronômetro</button>
+        <button data-tool="timer">Timer</button>
+        <button data-tool="world">Mundial</button>
+      </div>
+
+      <!-- Cronômetro -->
+      <div id="tool-sw">
+        <div class="card" style="text-align:center">
+          <div class="mono-time" id="swDisplay">00:00<span class="ms">.00</span></div>
+          <div style="display:flex;gap:10px;justify-content:center;margin-top:8px">
+            <button class="btn ghost sm" id="swLap" disabled>Volta</button>
+            <button class="btn" id="swToggle">Iniciar</button>
+            <button class="btn ghost sm" id="swReset" disabled>Zerar</button>
+          </div>
+          <div class="laps" id="swLaps"></div>
+          <button class="btn ghost sm" id="swExport" style="margin-top:12px;display:none">Exportar histórico</button>
+        </div>
+      </div>
+
+      <!-- Timer -->
+      <div id="tool-timer" style="display:none">
+        <div class="card" id="timerActiveCard" style="display:none;text-align:center">
+          <div class="timer-ring">
+            <svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54" fill="none" stroke-width="8"/><circle class="fg" id="timerArc" cx="60" cy="60" r="54" fill="none" stroke-width="8" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg>
+            <div class="lbl"><div class="mono-time t" id="timerDisplay">00:00</div><div class="sub" id="timerName"></div></div>
+          </div>
+          <div style="display:flex;gap:10px;justify-content:center">
+            <button class="btn ghost sm" id="timerToggle">Pausar</button>
+            <button class="btn danger sm" id="timerStop">Parar</button>
+          </div>
+        </div>
+        <div class="section-title">Presets rápidos</div>
+        <div class="grid" id="timerPresets"></div>
+        <button class="btn ghost block" id="timerCustom" style="margin-top:14px">Timer personalizado</button>
+      </div>
+
+      <!-- Relógio Mundial -->
+      <div id="tool-world" style="display:none">
+        <button class="btn ghost block" id="addCity"><svg class="icon-svg"><use href="#i-plus"/></svg> Adicionar cidade</button>
+        <div class="list" id="worldList" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <!-- ===================== PERSONALIZAR ===================== -->
+    <section class="screen" id="scr-custom" data-title="Personalizar">
+      <div class="topbar"><div><h1>Personalizar</h1><div class="sub">Deixe do seu jeito</div></div></div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0">Tema</div>
+        <div style="display:flex;gap:10px">
+          <button class="pill" data-theme-set="dark">🌙 Escuro</button>
+          <button class="pill" data-theme-set="light">☀️ Claro</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0">Cor de destaque</div>
+        <div class="swatches" id="accentSwatches"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0">Estilo do relógio</div>
+        <div class="style-grid" id="styleGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0">Fonte do relógio</div>
+        <div class="chips" id="fontChips"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0">Plano de fundo</div>
+        <div class="bg-grid" id="bgGrid"></div>
+        <button class="btn ghost block sm" id="bgUpload" style="margin-top:12px">📷 Usar foto do dispositivo</button>
+        <input type="file" id="bgFile" accept="image/*" hidden>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0">Ajustes do fundo</div>
+        <div class="slider-row"><label>Desfoque</label><input type="range" id="fBlur" min="0" max="30" value="0"></div>
+        <div class="slider-row"><label>Brilho</label><input type="range" id="fBright" min="40" max="150" value="100"></div>
+        <div class="slider-row"><label>Contraste</label><input type="range" id="fContrast" min="60" max="150" value="100"></div>
+        <div class="slider-row"><label>Saturação</label><input type="range" id="fSat" min="0" max="200" value="100"></div>
+        <div class="slider-row"><label>Escurecer</label><input type="range" id="fDim" min="0" max="80" value="0"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0">Vidro (Glass)</div>
+        <div class="slider-row"><label>Transparência</label><input type="range" id="fGlass" min="20" max="95" value="55"></div>
+        <div class="slider-row"><label>Desfoque vidro</label><input type="range" id="fGlassBlur" min="0" max="40" value="22"></div>
+      </div>
+    </section>
+
+    <!-- ===================== PERFIL ===================== -->
+    <section class="screen" id="scr-profile" data-title="Perfil">
+      <div class="topbar"><div><h1>Perfil</h1><div class="sub">Conta &amp; ajustes</div></div></div>
+
+      <div class="card">
+        <div class="row">
+          <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-size:26px;flex:none" id="avatar">🕐</div>
+          <div class="grow">
+            <div class="field" style="margin:0">
+              <label>Seu nome</label>
+              <input type="text" id="userName" placeholder="Como devemos te chamar?">
+            </div>
+          </div>
+        </div>
+        <div class="hint">Login com Google e sincronização na nuvem chegam na próxima versão (Firebase). Por ora tudo fica salvo no seu dispositivo. <span class="badge">Premium em breve</span></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0">Configurações</div>
+        <div class="row" style="margin-bottom:14px"><div class="grow"><div class="row-title">Formato 24 horas</div><div class="row-sub">Desligado usa AM/PM</div></div>
+          <label class="switch"><input type="checkbox" id="set24h"><span class="track"></span><span class="thumb"></span></label></div>
+        <div class="row" style="margin-bottom:14px"><div class="grow"><div class="row-title">Mostrar segundos</div></div>
+          <label class="switch"><input type="checkbox" id="setSec" checked><span class="track"></span><span class="thumb"></span></label></div>
+        <div class="row" style="margin-bottom:14px"><div class="grow"><div class="row-title">Vibração</div><div class="row-sub">Ao tocar botões e alarmes</div></div>
+          <label class="switch"><input type="checkbox" id="setVibrate" checked><span class="track"></span><span class="thumb"></span></label></div>
+        <div class="field" style="margin-bottom:0">
+          <label>Primeiro dia da semana</label>
+          <select id="setFirstDay"><option value="0">Domingo</option><option value="1">Segunda</option></select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0">Notificações</div>
+        <div class="row"><div class="grow"><div class="row-title">Permitir notificações</div><div class="row-sub" id="notifStatus">Necessário para alarmes em segundo plano</div></div>
+          <button class="btn sm" id="askNotif">Ativar</button></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0">Backup</div>
+        <div style="display:flex;gap:10px">
+          <button class="btn ghost block sm" id="exportBackup">Exportar</button>
+          <button class="btn ghost block sm" id="importBackup">Importar</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json" hidden>
+        <div class="hint">Salva alarmes, timers, cidades e personalização em um arquivo <code>.json</code>.</div>
+      </div>
+
+      <div id="installCard" class="card" style="display:none">
+        <div class="row"><div class="grow"><div class="row-title">Instalar TimeX 📲</div><div class="row-sub">Adicione à tela inicial</div></div>
+          <button class="btn sm" id="installBtn">Instalar</button></div>
+      </div>
+
+      <div class="hint" style="text-align:center;margin-top:24px">TimeX v1.0 · PWA offline-first · feito com ♥</div>
+    </section>
+  </main>
+
+  <!-- Bottom nav -->
+  <nav class="tabbar">
+    <button class="tab active" data-go="clock"><svg class="icon-svg"><use href="#i-clock"/></svg>Relógio</button>
+    <button class="tab" data-go="alarms"><svg class="icon-svg"><use href="#i-alarm"/></svg>Alarmes</button>
+    <button class="tab" data-go="tools"><svg class="icon-svg"><use href="#i-tools"/></svg>Ferramentas</button>
+    <button class="tab" data-go="custom"><svg class="icon-svg"><use href="#i-palette"/></svg>Personalizar</button>
+    <button class="tab" data-go="profile"><svg class="icon-svg"><use href="#i-user"/></svg>Perfil</button>
+  </nav>
+</div>
+
+<!-- Sheets / overlays -->
+<div class="sheet-wrap" id="sheet"><div class="sheet-back" data-close></div><div class="sheet" id="sheetBody"></div></div>
+<div id="toast"></div>
+<div id="alarmFire">
+  <div class="big pulse">⏰</div>
+  <div class="n" id="fireEmoji"></div>
+  <div class="t" id="fireTime">07:00</div>
+  <div class="n" id="fireName">Alarme</div>
+  <div style="display:flex;gap:14px;margin-top:20px">
+    <button class="btn ghost" id="fireSnooze" style="background:rgba(255,255,255,.2);color:#fff;border:none">Soneca</button>
+    <button class="btn" id="fireDismiss" style="background:#fff;color:var(--accent)">Desligar</button>
+  </div>
+</div>
+
+<!-- SVG icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="i-clock"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g>
+    <g id="i-alarm"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3M8 20l-2 2M16 20l2 2"/></g>
+    <g id="i-tools"><path d="M14 6l4 4M3 21l3-1 11-11a2.8 2.8 0 0 0-4-4L2 16l-1 3 3-1"/><path d="M14.5 5.5 18.5 9.5"/></g>
+    <g id="i-palette"><path d="M12 3a9 9 0 1 0 0 18 2 2 0 0 0 2-2c0-.7-.4-1.2-.8-1.6-.4-.5-.7-.9-.7-1.4a1.5 1.5 0 0 1 1.5-1.5H16a5 5 0 0 0 5-5c0-3.9-4-6-9-6Z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/></g>
+    <g id="i-user"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></g>
+    <g id="i-plus"><path d="M12 5v14M5 12h14"/></g>
+    <g id="i-pin"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></g>
+    <g id="i-trash"><path d="M4 7h16M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/></g>
+    <g id="i-copy"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></g>
+    <g id="i-edit"><path d="M4 20h4L20 8a2 2 0 0 0-4-4L4 16v4Z"/></g>
+    <g id="i-moon"><path d="M20 15a8 8 0 1 1-9-9 6 6 0 0 0 9 9Z"/></g>
+  </defs>
+</svg>
+
+<script>
+"use strict";
+/* ================================================================
+   TimeX — app (arquivo único). Módulos: Store, UI, Router, Clock,
+   Alarms, Stopwatch, Timers, World, Themes, Notify, Backup.
+   ================================================================ */
+
+/* ----------------------------- Store ---------------------------- */
+const Store = (() => {
+  const KEY = 'timex.state.v1';
+  const defaults = {
+    settings:{ h24:false, showSec:true, vibrate:true, firstDay:0, name:'' },
+    theme:{ mode:'dark', accent:'#6D5EF6', accent2:'#F45B9C', clockStyle:'digital',
+            font:'Sora', bg:'grad-aurora', bgImage:null,
+            blur:0, bright:100, contrast:100, sat:100, dim:0, glass:55, glassBlur:22 },
+    alarms:[], timers:[], cities:[]
+  };
+  let state = load();
+  function load(){
+    try{ const s = JSON.parse(localStorage.getItem(KEY)); return s ? deepMerge(structuredClone(defaults), s) : structuredClone(defaults); }
+    catch{ return structuredClone(defaults); }
+  }
+  function deepMerge(base, over){
+    for(const k in over){
+      if(over[k] && typeof over[k]==='object' && !Array.isArray(over[k])) base[k]=deepMerge(base[k]||{},over[k]);
+      else base[k]=over[k];
+    }
+    return base;
+  }
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  return { get:()=>state, save, replace(s){ state=deepMerge(structuredClone(defaults),s); save(); }, defaults };
+})();
+
+/* ------------------------------ UI helpers ---------------------- */
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const uid = ()=>Math.random().toString(36).slice(2,9);
+const pad = n=>String(n).padStart(2,'0');
+const vibrate = ms=>{ if(Store.get().settings.vibrate && navigator.vibrate) navigator.vibrate(ms); };
+
+let toastTimer;
+function toast(msg){
+  const t=$('#toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+function openSheet(html){ $('#sheetBody').innerHTML=html; $('#sheet').classList.add('open'); }
+function closeSheet(){ $('#sheet').classList.remove('open'); }
+$('#sheet').addEventListener('click',e=>{ if(e.target.dataset.close!==undefined) closeSheet(); });
+
+const DAYS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const DAYS_FULL = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const MONTHS = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+/* ------------------------------ Router -------------------------- */
+const Router = (()=>{
+  function go(name){
+    $$('.screen').forEach(s=>s.classList.toggle('active', s.id===`scr-${name}`));
+    $$('.tab').forEach(t=>t.classList.toggle('active', t.dataset.go===name));
+    $('main').scrollTop=0;
+    if(name==='alarms') Alarms.render();
+    if(name==='tools') Tools.onShow();
+    if(name==='custom') Themes.renderCustom();
+    if(name==='profile') Profile.render();
+    vibrate(6);
+  }
+  $$('.tab').forEach(t=>t.addEventListener('click',()=>go(t.dataset.go)));
+  return { go };
+})();
+
+/* ------------------------------ Themes -------------------------- */
+const Themes = (()=>{
+  const ACCENTS = [
+    ['#6D5EF6','#F45B9C'],['#0EA5E9','#22D3EE'],['#F97316','#F43F5E'],
+    ['#10B981','#34D399'],['#8B5CF6','#EC4899'],['#EAB308','#F97316'],
+    ['#EF4444','#F59E0B'],['#14B8A6','#0EA5E9'],['#64748B','#94A3B8']
+  ];
+  const FONTS = [['Sora','Sora'],['Inter','Inter'],['Orbitron','Orbitron'],['DM Mono','DM Mono'],['Poppins','Poppins']];
+  const STYLES = [['digital','Digital'],['analog','Analógico'],['flip','Flip'],['led','LED'],
+                  ['neon','Neon'],['amoled','AMOLED'],['min','Minimal'],['retro','Retrô']];
+  const BGS = {
+    'grad-aurora':'linear-gradient(160deg,#6D5EF6,#8A57F0 45%,#F45B9C)',
+    'grad-night':'linear-gradient(160deg,#0F2027,#203A43,#2C5364)',
+    'grad-sunset':'linear-gradient(160deg,#FF512F,#DD2476)',
+    'grad-ocean':'linear-gradient(160deg,#2E3192,#1BFFFF)',
+    'grad-forest':'linear-gradient(160deg,#134E5E,#71B280)',
+    'grad-peach':'linear-gradient(160deg,#FFD194,#D1913C)',
+    'grad-space':'radial-gradient(circle at 30% 20%,#3a1c71,#0b0b12 60%)',
+    'grad-mono':'linear-gradient(160deg,#232526,#414345)',
+    'solid':'var(--bg)'
+  };
+
+  function apply(){
+    const t = Store.get().theme;
+    const root = document.documentElement;
+    root.dataset.theme = t.mode;
+    root.style.setProperty('--accent', t.accent);
+    root.style.setProperty('--accent-2', t.accent2);
+    root.style.setProperty('--accent-soft', hexA(t.accent,.18));
+    root.style.setProperty('--font-clock', `'${t.font}',sans-serif`);
+    root.style.setProperty('--glass-alpha', (t.glass/100).toFixed(2));
+    root.style.setProperty('--glass-blur', t.glassBlur+'px');
+    root.style.setProperty('--bg-blur', t.blur+'px');
+    root.style.setProperty('--bg-bright', (t.bright/100).toFixed(2));
+    root.style.setProperty('--bg-contrast', (t.contrast/100).toFixed(2));
+    root.style.setProperty('--bg-sat', (t.sat/100).toFixed(2));
+    root.style.setProperty('--bg-dim', (t.dim/100).toFixed(2));
+    $('meta[name=theme-color]').setAttribute('content', t.accent);
+
+    const layer = $('#bgLayer');
+    layer.classList.toggle('filtered', true);
+    if(t.bgImage){ layer.style.backgroundImage = `url(${t.bgImage})`; }
+    else { layer.style.backgroundImage = BGS[t.bg] || BGS['grad-aurora']; }
+
+    Clock.setStyle(t.clockStyle);
+  }
+  function hexA(hex,a){ const n=parseInt(hex.slice(1),16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; }
+
+  function renderCustom(){
+    const t = Store.get().theme;
+    $$('[data-theme-set]').forEach(b=>b.classList.toggle('active', b.dataset.themeSet===t.mode));
+
+    const sw = $('#accentSwatches'); sw.innerHTML='';
+    ACCENTS.forEach(([a,b])=>{
+      const d=document.createElement('div'); d.className='sw'+(a===t.accent?' active':'');
+      d.style.background=`linear-gradient(135deg,${a},${b})`;
+      d.onclick=()=>{ t.accent=a; t.accent2=b; Store.save(); apply(); renderCustom(); vibrate(6); };
+      sw.appendChild(d);
+    });
+
+    const sg=$('#styleGrid'); sg.innerHTML='';
+    STYLES.forEach(([id,label])=>{
+      const d=document.createElement('div'); d.className='style-opt'+(id===t.clockStyle?' active':'');
+      d.textContent=label; d.onclick=()=>{ t.clockStyle=id; Store.save(); apply(); renderCustom(); vibrate(6); };
+      sg.appendChild(d);
+    });
+
+    const fc=$('#fontChips'); fc.innerHTML='';
+    FONTS.forEach(([id,label])=>{
+      const p=document.createElement('button'); p.className='pill'+(id===t.font?' active':'');
+      p.textContent=label; p.style.fontFamily=`'${id}'`;
+      p.onclick=()=>{ t.font=id; Store.save(); apply(); renderCustom(); };
+      fc.appendChild(p);
+    });
+
+    const bg=$('#bgGrid'); bg.innerHTML='';
+    Object.entries(BGS).forEach(([id,val])=>{
+      const d=document.createElement('div'); d.className='bg-opt'+(!t.bgImage&&id===t.bg?' active':'');
+      d.style.background = val==='var(--bg)' ? 'var(--surface-2)' : val;
+      d.textContent = id==='solid'?'Sólido':'';
+      d.onclick=()=>{ t.bg=id; t.bgImage=null; Store.save(); apply(); renderCustom(); vibrate(6); };
+      bg.appendChild(d);
+    });
+
+    // sliders
+    const map={fBlur:'blur',fBright:'bright',fContrast:'contrast',fSat:'sat',fDim:'dim',fGlass:'glass',fGlassBlur:'glassBlur'};
+    for(const [id,key] of Object.entries(map)) $('#'+id).value = t[key];
+  }
+
+  function bind(){
+    $$('[data-theme-set]').forEach(b=>b.onclick=()=>{ Store.get().theme.mode=b.dataset.themeSet; Store.save(); apply(); renderCustom(); });
+    const map={fBlur:'blur',fBright:'bright',fContrast:'contrast',fSat:'sat',fDim:'dim',fGlass:'glass',fGlassBlur:'glassBlur'};
+    for(const [id,key] of Object.entries(map)){
+      $('#'+id).addEventListener('input',e=>{ Store.get().theme[key]=+e.target.value; apply(); });
+      $('#'+id).addEventListener('change',Store.save);
+    }
+    $('#bgUpload').onclick=()=>$('#bgFile').click();
+    $('#bgFile').onchange=e=>{
+      const f=e.target.files[0]; if(!f) return;
+      if(f.size > 4.5*1024*1024){ toast('Imagem muito grande (máx ~4MB)'); return; }
+      const r=new FileReader(); r.onload=()=>{ Store.get().theme.bgImage=r.result; Store.save(); apply(); renderCustom(); toast('Fundo atualizado ✨'); };
+      r.readAsDataURL(f);
+    };
+  }
+  return { apply, renderCustom, bind, BGS };
+})();
+
+/* ------------------------------ Clock --------------------------- */
+const Clock = (()=>{
+  let style='digital';
+  const stage=$('#clockStage'), timeEl=$('#clockTime'), dateEl=$('#clockDate'), cityEl=$('#clockCity'), naEl=$('#nextAlarm');
+
+  function setStyle(s){
+    style=s;
+    stage.className='c-'+s;
+    // dark bg auto para amoled
+    render();
+    buildChips();
+  }
+  function buildChips(){
+    const c=$('#clockStyleChips'); c.innerHTML='';
+    [['digital','Digital'],['analog','Analógico'],['flip','Flip'],['led','LED'],['neon','Neon'],['amoled','AMOLED'],['min','Minimal'],['retro','Retrô']]
+    .forEach(([id,label])=>{
+      const p=document.createElement('button'); p.className='pill'+(id===style?' active':'');
+      p.textContent=label;
+      p.onclick=()=>{ Store.get().theme.clockStyle=id; Store.save(); Themes.apply(); vibrate(6); };
+      c.appendChild(p);
+    });
+  }
+
+  function fmt(d){
+    const s=Store.get().settings;
+    let h=d.getHours(); const m=d.getMinutes(), sec=d.getSeconds();
+    let ampm='';
+    if(!s.h24){ ampm = h>=12?'PM':'AM'; h = h%12 || 12; }
+    return { h:s.h24?pad(h):String(h), m:pad(m), s:pad(sec), ampm, showSec:s.showSec };
+  }
+
+  function render(){
+    const d=new Date(); const f=fmt(d);
+    if(style==='analog'){ renderAnalog(d); }
+    else if(style==='flip'){ renderFlip(f); }
+    else {
+      timeEl.innerHTML = `${f.h}:${f.m}`
+        + (f.showSec?`<span class="sec">${f.s}</span>`:'')
+        + (f.ampm?`<span class="ampm">${f.ampm}</span>`:'');
+    }
+    dateEl.textContent = `${DAYS_FULL[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]} de ${d.getFullYear()}`;
+    try{ cityEl.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop().replace(/_/g,' '); }catch{ cityEl.textContent='—'; }
+    renderNextAlarm();
+  }
+
+  function renderFlip(f){
+    const cell=(str)=>[...str].map(ch=>`<div class="flip-card">${ch}</div>`).join('');
+    timeEl.innerHTML =
+      `<div class="flip-group">${cell(f.h)}</div><span class="flip-colon">:</span>`+
+      `<div class="flip-group">${cell(f.m)}</div>`+
+      (f.showSec?`<span class="flip-colon">:</span><div class="flip-group">${cell(f.s)}</div>`:'')+
+      (f.ampm?`<span class="ampm" style="align-self:center;font-size:.4em;color:var(--muted);margin-left:6px">${f.ampm}</span>`:'');
+  }
+
+  function renderAnalog(d){
+    const sec=d.getSeconds()+d.getMilliseconds()/1000;
+    const min=d.getMinutes()+sec/60;
+    const hr=(d.getHours()%12)+min/60;
+    const ticks=[...Array(60)].map((_,i)=>{
+      const a=i*6*Math.PI/180, R=95, r=i%5===0?83:88;
+      const x1=100+Math.sin(a)*R, y1=100-Math.cos(a)*R, x2=100+Math.sin(a)*r, y2=100-Math.cos(a)*r;
+      return `<line class="analog-tick${i%5===0?' major':''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${i%5===0?2.5:1}"/>`;
+    }).join('');
+    const hand=(ang,len,w,cls)=>{ const a=ang*Math.PI/180; return `<line class="${cls}" x1="100" y1="100" x2="${100+Math.sin(a)*len}" y2="${100-Math.cos(a)*len}" stroke-width="${w}"/>`; };
+    timeEl.innerHTML = `<div class="c-analog"><svg viewBox="0 0 200 200">
+      <circle class="analog-face" cx="100" cy="100" r="98"/>
+      <circle class="analog-ring" cx="100" cy="100" r="98"/>
+      ${ticks}
+      ${hand(hr*30,50,5,'hand-h')}
+      ${hand(min*6,72,3.5,'hand-m')}
+      ${hand(sec*6,82,1.5,'hand-s')}
+      <circle class="analog-cap" cx="100" cy="100" r="5"/>
+    </svg></div>`;
+  }
+
+  function renderNextAlarm(){
+    const next = Alarms.nextOccurrence();
+    if(!next){ naEl.style.display='none'; return; }
+    naEl.style.display='inline-flex';
+    const diff = next.date - new Date();
+    const hrs=Math.floor(diff/3.6e6), mins=Math.floor(diff%3.6e6/6e4);
+    const inTxt = hrs>0? `em ${hrs}h${pad(mins)}` : `em ${mins} min`;
+    naEl.innerHTML = `<svg class="icon-svg" style="width:14px;height:14px;color:var(--accent)"><use href="#i-alarm"/></svg> ${next.alarm.emoji||''} ${next.alarm.name||'Alarme'} · ${next.timeStr} <span style="color:var(--muted)">(${inTxt})</span>`;
+  }
+
+  let raf;
+  function loop(){
+    render();
+    // segundos suaves só no analógico; senão a cada ~250ms basta, mas mantemos leve
+    raf = requestAnimationFrame(()=>{ setTimeout(loop, style==='analog'?60:250); });
+  }
+  return { setStyle, render, start:loop };
+})();
+
+/* ------------------------------ Alarms -------------------------- */
+const Alarms = (()=>{
+  const COLORS=['#6D5EF6','#0EA5E9','#F97316','#10B981','#EC4899','#EAB308','#EF4444','#14B8A6'];
+  const EMOJIS=['⏰','☀️','💼','🏃','📚','🧘','🍳','😴','💊','🎵','🚀','☕'];
+
+  function list(){ return Store.get().alarms; }
+
+  function render(){
+    const el=$('#alarmsList'), arr=list();
+    $('#alarmsSub').textContent = arr.length? `${arr.filter(a=>a.on).length} de ${arr.length} ativos` : 'Nenhum alarme';
+    if(!arr.length){ el.innerHTML=`<div class="empty"><svg class="icon-svg"><use href="#i-alarm"/></svg><br>Sem alarmes ainda.<br>Toque em + para criar.</div>`; return; }
+    el.innerHTML='';
+    arr.sort((a,b)=> (a.time>b.time?1:-1));
+    arr.forEach(a=>{
+      const card=document.createElement('div'); card.className='card';
+      const daysTxt = a.days.length===7?'Todos os dias':a.days.length===0?'Uma vez':a.days.map(d=>DAYS[d]).join(' ');
+      card.innerHTML=`
+        <div class="row">
+          <div class="grow" style="opacity:${a.on?1:.5}">
+            <div class="big-time">${a.emoji||''} ${a.time}</div>
+            <div class="row-sub">${a.name||'Alarme'} · ${daysTxt}${a.snooze?' · soneca '+a.snoozeMin+'min':''}</div>
+          </div>
+          <label class="switch"><input type="checkbox" ${a.on?'checked':''}><span class="track"></span><span class="thumb"></span></label>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn ghost sm" data-act="edit"><svg class="icon-svg" style="width:16px;height:16px"><use href="#i-edit"/></svg></button>
+          <button class="btn ghost sm" data-act="dup"><svg class="icon-svg" style="width:16px;height:16px"><use href="#i-copy"/></svg></button>
+          <button class="btn ghost sm" data-act="del" style="margin-left:auto"><svg class="icon-svg" style="width:16px;height:16px"><use href="#i-trash"/></svg></button>
+        </div>`;
+      card.querySelector('input').onchange=e=>{ a.on=e.target.checked; Store.save(); render(); Clock.render(); vibrate(8); };
+      card.querySelector('[data-act=edit]').onclick=()=>edit(a);
+      card.querySelector('[data-act=dup]').onclick=()=>{ list().push({...a,id:uid(),name:(a.name||'Alarme')+' (cópia)'}); Store.save(); render(); toast('Alarme duplicado'); };
+      card.querySelector('[data-act=del]').onclick=()=>{ Store.get().alarms=list().filter(x=>x.id!==a.id); Store.save(); render(); Clock.render(); vibrate(12); toast('Alarme removido'); };
+      el.appendChild(card);
+    });
+    Clock.render();
+  }
+
+  function edit(a){
+    const isNew=!a;
+    const m = a || { id:uid(), time:'07:00', name:'', days:[1,2,3,4,5], color:COLORS[0], emoji:'⏰', on:true, snooze:true, snoozeMin:5, volume:80 };
+    openSheet(`
+      <div class="sheet-grab"></div>
+      <h2>${isNew?'Novo alarme':'Editar alarme'}</h2>
+      <div class="field"><label>Horário</label><input type="time" id="aTime" value="${m.time}"></div>
+      <div class="field"><label>Nome</label><input type="text" id="aName" value="${m.name||''}" placeholder="Ex.: Acordar"></div>
+      <div class="field"><label>Dias da semana</label>
+        <div class="days" id="aDays">${DAYS.map((d,i)=>`<div class="day${m.days.includes(i)?' on':''}" data-d="${i}">${d[0]}</div>`).join('')}</div>
+      </div>
+      <div class="field"><label>Emoji</label><div class="emoji-row" id="aEmoji">${EMOJIS.map(e=>`<span class="${e===m.emoji?'on':''}">${e}</span>`).join('')}</div></div>
+      <div class="field"><label>Cor</label><div class="swatches" id="aColor">${COLORS.map(c=>`<div class="sw${c===m.color?' active':''}" style="background:${c}" data-c="${c}"></div>`).join('')}</div></div>
+      <div class="row" style="margin:14px 0"><div class="grow"><div class="row-title">Soneca</div></div>
+        <label class="switch"><input type="checkbox" id="aSnooze" ${m.snooze?'checked':''}><span class="track"></span><span class="thumb"></span></label></div>
+      <div class="field"><label>Duração da soneca (min)</label><input type="number" id="aSnoozeMin" value="${m.snoozeMin}" min="1" max="60"></div>
+      <div class="slider-row"><label>Volume</label><input type="range" id="aVol" min="0" max="100" value="${m.volume}"></div>
+      <button class="btn block" id="aSave" style="margin-top:10px">${isNew?'Criar alarme':'Salvar'}</button>
+      ${isNew?'':'<button class="btn danger block sm" id="aDel" style="margin-top:10px">Excluir alarme</button>'}
+    `);
+    let sel={days:[...m.days], emoji:m.emoji, color:m.color};
+    $$('#aDays .day').forEach(d=>d.onclick=()=>{ const i=+d.dataset.d; d.classList.toggle('on'); if(sel.days.includes(i)) sel.days=sel.days.filter(x=>x!==i); else sel.days.push(i); });
+    $$('#aEmoji span').forEach(s=>s.onclick=()=>{ $$('#aEmoji span').forEach(x=>x.classList.remove('on')); s.classList.add('on'); sel.emoji=s.textContent; });
+    $$('#aColor .sw').forEach(s=>s.onclick=()=>{ $$('#aColor .sw').forEach(x=>x.classList.remove('active')); s.classList.add('active'); sel.color=s.dataset.c; });
+    $('#aSave').onclick=()=>{
+      m.time=$('#aTime').value; m.name=$('#aName').value.trim();
+      m.days=sel.days.sort(); m.emoji=sel.emoji; m.color=sel.color;
+      m.snooze=$('#aSnooze').checked; m.snoozeMin=+$('#aSnoozeMin').value||5; m.volume=+$('#aVol').value; m.on=true;
+      if(isNew) list().push(m);
+      Store.save(); closeSheet(); render(); toast(isNew?'Alarme criado ⏰':'Alarme salvo');
+    };
+    if(!isNew) $('#aDel').onclick=()=>{ Store.get().alarms=list().filter(x=>x.id!==m.id); Store.save(); closeSheet(); render(); Clock.render(); toast('Alarme excluído'); };
+  }
+
+  // próxima ocorrência (para exibir e disparar)
+  function nextOccurrence(){
+    const arr=list().filter(a=>a.on); if(!arr.length) return null;
+    const now=new Date(); let best=null;
+    arr.forEach(a=>{
+      const [h,mi]=a.time.split(':').map(Number);
+      for(let add=0;add<8;add++){
+        const d=new Date(now); d.setDate(now.getDate()+add); d.setHours(h,mi,0,0);
+        const dayOk = a.days.length===0 ? add===0 && d>now : a.days.includes(d.getDay());
+        if(dayOk && d>now){ if(!best||d<best.date) best={date:d,alarm:a,timeStr:a.time}; break; }
+      }
+    });
+    return best;
+  }
+
+  // disparo
+  let lastFired={};
+  function checkFire(){
+    const now=new Date(); const key=`${now.getHours()}:${now.getMinutes()}`;
+    list().forEach(a=>{
+      if(!a.on) return;
+      const [h,mi]=a.time.split(':').map(Number);
+      const dayOk = a.days.length===0 || a.days.includes(now.getDay());
+      if(dayOk && now.getHours()===h && now.getMinutes()===mi && now.getSeconds()<2 && lastFired[a.id]!==key){
+        lastFired[a.id]=key; fire(a);
+        if(a.days.length===0){ a.on=false; Store.save(); render(); } // alarme único
+      }
+    });
+  }
+  function fire(a){
+    Notify.show(`⏰ ${a.name||'Alarme'}`, `${a.time} • toque para abrir`);
+    Sound.beep(a.volume/100);
+    $('#fireEmoji').textContent=a.emoji||'';
+    $('#fireTime').textContent=a.time;
+    $('#fireName').textContent=a.name||'Alarme';
+    const fireEl=$('#alarmFire'); fireEl.classList.add('show');
+    if(navigator.vibrate) navigator.vibrate([600,300,600,300,600]);
+    $('#fireDismiss').onclick=()=>{ Sound.stop(); navigator.vibrate&&navigator.vibrate(0); fireEl.classList.remove('show'); };
+    $('#fireSnooze').onclick=()=>{
+      Sound.stop(); navigator.vibrate&&navigator.vibrate(0); fireEl.classList.remove('show');
+      if(a.snooze){ setTimeout(()=>fire(a), (a.snoozeMin||5)*60000); toast(`Soneca de ${a.snoozeMin} min`); }
+    };
+  }
+  return { render, edit, nextOccurrence, checkFire, COLORS, EMOJIS };
+})();
+
+/* ------------------------------ Sound (WebAudio beep) ----------- */
+const Sound = (()=>{
+  let ctx, osc, gain, loopT;
+  function ensure(){ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==='suspended') ctx.resume(); }
+  function tone(){
+    ensure(); stop();
+    osc=ctx.createOscillator(); gain=ctx.createGain();
+    osc.type='sine'; osc.frequency.value=880;
+    gain.gain.value=Sound.vol??.6;
+    osc.connect(gain); gain.connect(ctx.destination); osc.start();
+    // beep-beep pattern
+    let on=true; loopT=setInterval(()=>{ on=!on; gain.gain.setTargetAtTime(on?Sound.vol:0.0001, ctx.currentTime, .01); },350);
+  }
+  function beep(vol=.6){ Sound.vol=Math.max(.05,vol); try{ tone(); }catch{} }
+  function stop(){ clearInterval(loopT); try{ osc&&osc.stop(); }catch{} osc=null; }
+  return { beep, stop, vol:.6 };
+})();
+
+/* ------------------------------ Stopwatch ----------------------- */
+const Stopwatch = (()=>{
+  let t0=0, elapsed=0, running=false, raf, laps=[];
+  const disp=$('#swDisplay');
+  function fmt(ms){
+    const cs=Math.floor(ms/10)%100, s=Math.floor(ms/1000)%60, m=Math.floor(ms/60000)%60, h=Math.floor(ms/3600000);
+    return (h?pad(h)+':':'')+pad(m)+':'+pad(s)+`<span class="ms">.${pad(cs)}</span>`;
+  }
+  function tick(){ disp.innerHTML=fmt(elapsed + (running?performance.now()-t0:0)); if(running) raf=requestAnimationFrame(tick); }
+  function toggle(){
+    if(running){ elapsed+=performance.now()-t0; running=false; cancelAnimationFrame(raf); $('#swToggle').textContent='Continuar'; }
+    else{ t0=performance.now(); running=true; tick(); $('#swToggle').textContent='Pausar'; $('#swLap').disabled=false; $('#swReset').disabled=false; }
+    vibrate(8);
+  }
+  function lap(){
+    const total=elapsed+(running?performance.now()-t0:0);
+    const prev=laps.reduce((a,l)=>a+l,0);
+    laps.push(total-prev); renderLaps(); vibrate(6);
+  }
+  function reset(){ running=false; cancelAnimationFrame(raf); elapsed=0; laps=[]; disp.innerHTML=fmt(0); renderLaps(); $('#swToggle').textContent='Iniciar'; $('#swLap').disabled=true; $('#swReset').disabled=true; $('#swExport').style.display='none'; }
+  function fmtPlain(ms){ const cs=Math.floor(ms/10)%100,s=Math.floor(ms/1000)%60,m=Math.floor(ms/60000)%60,h=Math.floor(ms/3600000); return (h?pad(h)+':':'')+pad(m)+':'+pad(s)+'.'+pad(cs); }
+  function renderLaps(){
+    const el=$('#swLaps'); if(!laps.length){ el.innerHTML=''; $('#swExport').style.display='none'; return; }
+    $('#swExport').style.display='inline-flex';
+    const max=Math.max(...laps), min=Math.min(...laps);
+    el.innerHTML=laps.map((l,i)=>`<div class="lap ${laps.length>2?(l===max?'worst':l===min?'best':''):''}"><span class="n">Volta ${i+1}</span><span>${fmtPlain(l)}</span></div>`).reverse().join('');
+  }
+  function exportLaps(){
+    const lines=['TimeX — Cronômetro',''];
+    let acc=0; laps.forEach((l,i)=>{ acc+=l; lines.push(`Volta ${i+1}\t${fmtPlain(l)}\ttotal ${fmtPlain(acc)}`); });
+    const blob=new Blob([lines.join('\n')],{type:'text/plain'});
+    Backup.download(blob,`timex-cronometro-${Date.now()}.txt`);
+  }
+  function bind(){
+    $('#swToggle').onclick=toggle; $('#swLap').onclick=lap; $('#swReset').onclick=reset; $('#swExport').onclick=exportLaps;
+  }
+  return { bind };
+})();
+
+/* ------------------------------ Timers -------------------------- */
+const Timers = (()=>{
+  const PRESETS=[['Cozinha','🍳',10],['Treino','🏋️',30],['Pomodoro','🍅',25],['Alongar','🧘',5],['Leitura','📚',20],['Chá',' 🍵',4],['Sono','😴',60],['Ovo','🥚',8]];
+  let active=null, raf, remaining=0, total=0, paused=false, endAt=0;
+  const R=54, CIRC=2*Math.PI*R;
+
+  function renderPresets(){
+    const g=$('#timerPresets'); g.innerHTML='';
+    PRESETS.forEach(([n,e,min])=>{
+      const d=document.createElement('div'); d.className='preset';
+      d.innerHTML=`<div class="e">${e}</div><div class="n">${n}</div><div class="d">${min} min</div>`;
+      d.onclick=()=>start({name:n,emoji:e,min});
+      g.appendChild(d);
+    });
+  }
+  function start({name,emoji,min,sec=0}){
+    total=remaining=min*60+sec; paused=false; endAt=Date.now()+remaining*1000;
+    active={name,emoji}; $('#timerActiveCard').style.display='block';
+    $('#timerName').textContent=`${emoji||''} ${name}`; $('#timerToggle').textContent='Pausar';
+    Sound.vol=.6; tick(); vibrate(10);
+  }
+  function tick(){
+    if(!active) return;
+    if(!paused) remaining=Math.max(0,(endAt-Date.now())/1000);
+    const m=Math.floor(remaining/60), s=Math.floor(remaining%60);
+    $('#timerDisplay').textContent=`${pad(m)}:${pad(s)}`;
+    $('#timerArc').style.strokeDasharray=CIRC;
+    $('#timerArc').style.strokeDashoffset= CIRC*(1 - remaining/total);
+    if(remaining<=0){ done(); return; }
+    raf=requestAnimationFrame(()=>setTimeout(tick,200));
+  }
+  function done(){
+    Notify.show(`⏱ ${active.name}`, 'Tempo esgotado!'); Sound.beep(.7);
+    toast(`${active.emoji||''} ${active.name}: tempo esgotado!`);
+    if(navigator.vibrate) navigator.vibrate([500,200,500]);
+    setTimeout(()=>Sound.stop(),4000);
+    stop();
+  }
+  function toggle(){ if(paused){ endAt=Date.now()+remaining*1000; paused=false; $('#timerToggle').textContent='Pausar'; tick(); } else { paused=true; $('#timerToggle').textContent='Continuar'; cancelAnimationFrame(raf); } vibrate(8); }
+  function stop(){ active=null; cancelAnimationFrame(raf); $('#timerActiveCard').style.display='none'; Sound.stop(); }
+  function custom(){
+    openSheet(`<div class="sheet-grab"></div><h2>Timer personalizado</h2>
+      <div class="field"><label>Nome</label><input type="text" id="tN" placeholder="Meu timer" value="Timer"></div>
+      <div style="display:flex;gap:10px">
+        <div class="field" style="flex:1"><label>Minutos</label><input type="number" id="tM" value="5" min="0" max="600"></div>
+        <div class="field" style="flex:1"><label>Segundos</label><input type="number" id="tS" value="0" min="0" max="59"></div>
+      </div>
+      <button class="btn block" id="tStart">Iniciar</button>`);
+    $('#tStart').onclick=()=>{ start({name:$('#tN').value||'Timer',emoji:'⏱',min:+$('#tM').value||0,sec:+$('#tS').value||0}); closeSheet(); };
+  }
+  function bind(){ $('#timerToggle').onclick=toggle; $('#timerStop').onclick=stop; $('#timerCustom').onclick=custom; }
+  return { renderPresets, bind };
+})();
+
+/* ------------------------------ World clock ---------------------- */
+const World = (()=>{
+  const ZONES=[
+    ['São Paulo','America/Sao_Paulo'],['Nova York','America/New_York'],['Londres','Europe/London'],
+    ['Paris','Europe/Paris'],['Lisboa','Europe/Lisbon'],['Tóquio','Asia/Tokyo'],['Dubai','Asia/Dubai'],
+    ['Sydney','Australia/Sydney'],['Los Angeles','America/Los_Angeles'],['Berlim','Europe/Berlin'],
+    ['Moscou','Europe/Moscow'],['Xangai','Asia/Shanghai'],['Cidade do México','America/Mexico_City'],
+    ['Buenos Aires','America/Argentina/Buenos_Aires'],['Cairo','Africa/Cairo'],['Mumbai','Asia/Kolkata'],
+    ['Toronto','America/Toronto'],['Madri','Europe/Madrid'],['Roma','Europe/Rome'],['Seul','Asia/Seoul']
+  ];
+  function list(){ return Store.get().cities; }
+  function render(){
+    const el=$('#worldList'), arr=list();
+    if(!arr.length){ el.innerHTML=`<div class="empty"><svg class="icon-svg"><use href="#i-pin"/></svg><br>Adicione cidades para ver a hora no mundo.</div>`; return; }
+    el.innerHTML='';
+    const localOff=-new Date().getTimezoneOffset()/60;
+    arr.forEach(c=>{
+      const now=new Date();
+      const parts=new Intl.DateTimeFormat('pt-BR',{timeZone:c.tz,hour:'2-digit',minute:'2-digit',hour12:!Store.get().settings.h24}).format(now);
+      const hourNum=+new Intl.DateTimeFormat('en-GB',{timeZone:c.tz,hour:'2-digit',hour12:false}).format(now).slice(0,2);
+      const night = hourNum<6||hourNum>=19;
+      // diferença de fuso
+      const tzHour=new Intl.DateTimeFormat('en-US',{timeZone:c.tz,hour:'numeric',hour12:false}).format(now);
+      const card=document.createElement('div'); card.className='card';
+      card.innerHTML=`<div class="row">
+        <div style="font-size:24px">${night?'🌙':'☀️'}</div>
+        <div class="grow"><div class="row-title">${c.name}</div><div class="row-sub" id="off-${c.id}"></div></div>
+        <div class="big-time">${parts}</div>
+        <button class="btn ghost sm" data-del><svg class="icon-svg" style="width:16px;height:16px"><use href="#i-trash"/></svg></button>
+      </div>`;
+      // offset relative to local
+      const off = offsetHours(c.tz) - localOff;
+      card.querySelector(`#off-${c.id}`).textContent = off===0?'Mesmo fuso':`${off>0?'+':''}${off}h em relação a você`;
+      card.querySelector('[data-del]').onclick=()=>{ Store.get().cities=list().filter(x=>x.id!==c.id); Store.save(); render(); vibrate(10); };
+      el.appendChild(card);
+    });
+  }
+  function offsetHours(tz){
+    const now=new Date();
+    const s=new Intl.DateTimeFormat('en-US',{timeZone:tz,timeZoneName:'shortOffset'}).formatToParts(now).find(p=>p.type==='timeZoneName')?.value||'GMT+0';
+    const m=s.match(/GMT([+-]\d+)(?::(\d+))?/); if(!m) return 0; return +m[1]+(m[2]?(+m[2]/60)*(m[1].startsWith('-')?-1:1):0);
+  }
+  function addSheet(){
+    openSheet(`<div class="sheet-grab"></div><h2>Adicionar cidade</h2>
+      <div class="field"><input type="text" id="citySearch" placeholder="Buscar cidade..." autofocus></div>
+      <div class="list" id="cityResults"></div>`);
+    const draw=(q='')=>{
+      const r=ZONES.filter(([n])=>n.toLowerCase().includes(q.toLowerCase()));
+      $('#cityResults').innerHTML=r.map(([n,tz])=>`<div class="card" style="padding:12px" data-tz="${tz}" data-n="${n}"><div class="row"><div class="grow"><div class="row-title">${n}</div><div class="row-sub">${tz}</div></div><svg class="icon-svg" style="width:18px;height:18px;color:var(--accent)"><use href="#i-plus"/></svg></div></div>`).join('') || '<div class="empty">Nada encontrado</div>';
+      $$('#cityResults [data-tz]').forEach(d=>d.onclick=()=>{
+        if(list().some(c=>c.tz===d.dataset.tz)){ toast('Cidade já adicionada'); return; }
+        list().push({id:uid(),name:d.dataset.n,tz:d.dataset.tz}); Store.save(); render(); closeSheet(); vibrate(10);
+      });
+    };
+    draw(); $('#citySearch').oninput=e=>draw(e.target.value);
+  }
+  function bind(){ $('#addCity').onclick=addSheet; }
+  return { render, bind };
+})();
+
+/* ------------------------------ Tools tab ----------------------- */
+const Tools = (()=>{
+  let cur='sw', worldTimer;
+  function show(tool){
+    cur=tool;
+    $$('#toolSeg button').forEach(b=>b.classList.toggle('active',b.dataset.tool===tool));
+    ['sw','timer','world'].forEach(t=>$('#tool-'+t).style.display = t===tool?'block':'none');
+    if(tool==='timer') Timers.renderPresets();
+    if(tool==='world'){ World.render(); clearInterval(worldTimer); worldTimer=setInterval(World.render,1000*10); }
+    else clearInterval(worldTimer);
+    vibrate(6);
+  }
+  function onShow(){ show(cur); }
+  function bind(){ $$('#toolSeg button').forEach(b=>b.onclick=()=>show(b.dataset.tool)); }
+  return { onShow, bind };
+})();
+
+/* ------------------------------ Notifications ------------------- */
+const Notify = (()=>{
+  function refresh(){
+    const el=$('#notifStatus'); const btn=$('#askNotif');
+    if(!('Notification' in window)){ el.textContent='Não suportado neste navegador'; btn.style.display='none'; return; }
+    if(Notification.permission==='granted'){ el.textContent='Ativadas ✅'; btn.textContent='Ativas'; btn.disabled=true; }
+    else if(Notification.permission==='denied'){ el.textContent='Bloqueadas nas configurações do navegador'; btn.textContent='Bloqueado'; btn.disabled=true; }
+    else { el.textContent='Necessário para alarmes em segundo plano'; btn.textContent='Ativar'; btn.disabled=false; }
+  }
+  async function ask(){
+    if(!('Notification' in window)) return;
+    const p=await Notification.requestPermission(); refresh();
+    if(p==='granted') toast('Notificações ativadas 🔔');
+  }
+  function show(title, body){
+    if(!('Notification' in window) || Notification.permission!=='granted') return;
+    try{
+      navigator.serviceWorker?.ready.then(reg=>{
+        reg.showNotification(title,{ body, icon:'icons/icon-192.png', badge:'icons/icon-192.png', vibrate:[400,200,400], tag:'timex' });
+      }).catch(()=>new Notification(title,{body}));
+    }catch{ try{ new Notification(title,{body}); }catch{} }
+  }
+  function bind(){ $('#askNotif').onclick=ask; }
+  return { refresh, ask, show, bind };
+})();
+
+/* ------------------------------ Profile & settings -------------- */
+const Profile = (()=>{
+  function render(){
+    const s=Store.get().settings;
+    $('#userName').value=s.name||'';
+    $('#avatar').textContent = s.name? s.name.trim()[0].toUpperCase() : '🕐';
+    $('#set24h').checked=s.h24; $('#setSec').checked=s.showSec; $('#setVibrate').checked=s.vibrate;
+    $('#setFirstDay').value=s.firstDay;
+    Notify.refresh();
+  }
+  function bind(){
+    $('#userName').oninput=e=>{ Store.get().settings.name=e.target.value; Store.save(); $('#avatar').textContent=e.target.value?e.target.value.trim()[0].toUpperCase():'🕐'; };
+    $('#set24h').onchange=e=>{ Store.get().settings.h24=e.target.checked; Store.save(); Clock.render(); };
+    $('#setSec').onchange=e=>{ Store.get().settings.showSec=e.target.checked; Store.save(); Clock.render(); };
+    $('#setVibrate').onchange=e=>{ Store.get().settings.vibrate=e.target.checked; Store.save(); vibrate(10); };
+    $('#setFirstDay').onchange=e=>{ Store.get().settings.firstDay=+e.target.value; Store.save(); };
+  }
+  return { render, bind };
+})();
+
+/* ------------------------------ Backup -------------------------- */
+const Backup = (()=>{
+  function download(blob,name){ const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(u),1000); }
+  function exportAll(){
+    const blob=new Blob([JSON.stringify(Store.get(),null,2)],{type:'application/json'});
+    download(blob,`timex-backup-${new Date().toISOString().slice(0,10)}.json`); toast('Backup exportado 💾');
+  }
+  function importAll(file){
+    const r=new FileReader(); r.onload=()=>{ try{ Store.replace(JSON.parse(r.result)); Themes.apply(); Alarms.render(); Profile.render(); toast('Backup restaurado ✅'); }catch{ toast('Arquivo inválido'); } };
+    r.readAsText(file);
+  }
+  function bind(){
+    $('#exportBackup').onclick=exportAll;
+    $('#importBackup').onclick=()=>$('#importFile').click();
+    $('#importFile').onchange=e=>{ if(e.target.files[0]) importAll(e.target.files[0]); };
+  }
+  return { download, exportAll, bind };
+})();
+
+/* ------------------------------ Install (PWA) ------------------- */
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e; $('#installCard').style.display='block'; });
+$('#installBtn')?.addEventListener('click',async()=>{ if(!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; $('#installCard').style.display='none'; });
+window.addEventListener('appinstalled',()=>{ $('#installCard').style.display='none'; toast('TimeX instalado 🎉'); });
+
+/* ------------------------------ Boot ---------------------------- */
+function boot(){
+  Themes.apply(); Themes.bind();
+  Clock.start();
+  Alarms.render();
+  Timers.renderPresets(); Timers.bind();
+  Stopwatch.bind();
+  World.bind();
+  Tools.bind();
+  Notify.bind();
+  Profile.bind(); Profile.render();
+  Backup.bind();
+  $('#addAlarm').onclick=()=>Alarms.edit(null);
+
+  // motor de alarmes: checa a cada segundo (com app aberto)
+  setInterval(Alarms.checkFire, 1000);
+
+  // registra SW
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('timex-sw.js').catch(()=>{}); }
+}
+boot();
+</script>
+</body>
+</html>

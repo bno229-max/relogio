@@ -1,0 +1,19 @@
+{
+  "name": "TimeX — Relógio & Personalização",
+  "short_name": "TimeX",
+  "description": "Relógio, alarmes, cronômetro, timer e relógio mundial com personalização premium. Funciona offline.",
+  "start_url": "timex.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0B12",
+  "theme_color": "#6D5EF6",
+  "lang": "pt-BR",
+  "categories": ["utilities", "lifestyle", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/timex-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
