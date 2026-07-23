@@ -1,7 +1,7 @@
 /* TimeX service worker — app-shell cache (offline first) */
-const CACHE = 'timex-v3';
+const CACHE = 'timex-v4';
 const ASSETS = [
-  'timex.html',
+  'index.html',
   'timex.webmanifest',
   'icons/timex-icon.svg',
   'icons/icon-192.png',
@@ -62,7 +62,7 @@ self.addEventListener('notificationclick', e => {
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
       for (const c of list) { if ('focus' in c) return c.focus(); }
-      if (self.clients.openWindow) return self.clients.openWindow('timex.html');
+      if (self.clients.openWindow) return self.clients.openWindow('index.html');
     })
   );
 });

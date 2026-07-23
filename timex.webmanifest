@@ -2,7 +2,7 @@
   "name": "TimeX — Relógio & Personalização",
   "short_name": "TimeX",
   "description": "Relógio, alarmes, cronômetro, timer e relógio mundial com personalização premium. Funciona offline.",
-  "start_url": "timex.html",
+  "start_url": "index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

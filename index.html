@@ -150,7 +150,7 @@ main::-webkit-scrollbar{width:0}
    Tela Relógio
    ============================================================ */
 #clockStage{
-  min-height:min(58vh,520px);
+  min-height:min(50vh,440px);
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;gap:14px;padding:20px 0;
   user-select:none;
@@ -324,6 +324,48 @@ nav.tabbar{
 .hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
 .badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);vertical-align:middle;margin-left:6px}
 .section-title{font-family:var(--font-display);font-weight:700;font-size:15px;margin:20px 2px 10px}
+
+/* ===== Avatar com foto ===== */
+.avatar-wrap{position:relative;width:64px;height:64px;flex:none}
+#avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-size:26px;background-size:cover;background-position:center;cursor:pointer;overflow:hidden}
+.avatar-cam{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:var(--accent);border:2px solid var(--surface-solid);display:flex;align-items:center;justify-content:center;font-size:11px;pointer-events:none}
+
+/* ===== Clima (simulado) ===== */
+.weather-card{padding:14px 16px}
+.weather-now{display:flex;align-items:center;gap:14px}
+.weather-now .wtemp{font-family:var(--font-display);font-weight:800;font-size:40px;letter-spacing:-1px;line-height:1}
+.weather-now .wmeta{flex:1;min-width:0}
+.weather-now .wcond{font-weight:600;font-size:14px}
+.weather-now .wemoji{font-size:38px}
+.weather-week{display:flex;gap:6px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
+.weather-week::-webkit-scrollbar{display:none}
+.wday{flex:1;min-width:44px;text-align:center;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:10px 4px}
+.wday .d{font-size:11px;color:var(--muted);font-weight:600}
+.wday .e{font-size:22px;margin:4px 0}
+.wday .h{font-size:12.5px;font-weight:700}
+.wday .l{font-size:11px;color:var(--muted)}
+.wday.today{background:linear-gradient(160deg,var(--accent-soft),transparent);border-color:var(--accent)}
+
+/* ===== Novos modelos de relógio ===== */
+.c-kids .time,.c-playful .time,.c-aurora .time{display:block}
+.kids-card{position:relative;width:min(88vw,360px);aspect-ratio:1/.92;border-radius:30px;overflow:hidden;box-shadow:0 20px 50px -18px rgba(0,0,0,.5);background:linear-gradient(180deg,#7fc4ff,#bfe9ff 60%,#d9f6ff)}
+.kids-card svg{position:absolute;inset:0;width:100%;height:100%}
+.kids-time{position:absolute;top:11%;left:0;right:0;text-align:center;font-family:'Poppins',sans-serif;font-weight:700;font-size:clamp(40px,13vw,64px);color:#fff;text-shadow:0 2px 0 rgba(0,90,160,.35);letter-spacing:1px}
+.kids-date{position:absolute;top:33%;left:0;right:0;text-align:center;color:#fff;font-weight:600;font-size:14px;text-shadow:0 1px 2px rgba(0,60,120,.4)}
+.kids-steps{position:absolute;right:14px;bottom:14px;background:rgba(255,255,255,.92);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;color:#e8590c;display:flex;align-items:center;gap:5px}
+
+.playful-card{position:relative;width:min(88vw,360px);aspect-ratio:1/.92;border-radius:30px;overflow:hidden;box-shadow:0 20px 50px -18px rgba(0,0,0,.5);background:linear-gradient(135deg,#ff2e94 0%,#ff2e94 46%,#37e36b 46%,#37e36b 100%);display:flex;align-items:center;justify-content:center}
+.playful-char{font-size:clamp(88px,30vw,140px);filter:drop-shadow(0 8px 12px rgba(0,0,0,.25))}
+.playful-time{position:absolute;left:0;right:0;bottom:17%;text-align:center;font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(44px,15vw,74px);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.18);letter-spacing:1px}
+.playful-date{position:absolute;left:0;right:0;bottom:9%;text-align:center;color:#fff;font-weight:700;font-size:14px;letter-spacing:2px}
+.playful-dot{position:absolute;left:16px;top:50%;width:12px;height:12px;border-radius:50%;background:#ff7a00;box-shadow:0 0 0 4px rgba(255,122,0,.3)}
+
+.aurora-card{position:relative;width:min(88vw,360px);aspect-ratio:1/.78;border-radius:30px;overflow:hidden;box-shadow:0 20px 50px -18px rgba(0,0,0,.5);background:linear-gradient(150deg,var(--accent),var(--accent-2));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+.aurora-card .at{font-family:var(--font-display);font-weight:800;font-size:clamp(56px,19vw,92px);letter-spacing:-2px;line-height:1;z-index:1}
+.aurora-card .as{font-size:.4em;opacity:.85;font-weight:600}
+.aurora-card .ad{margin-top:8px;font-weight:600;opacity:.92;font-size:15px;z-index:1}
+.aurora-card::after{content:"";position:absolute;top:-40%;right:-20%;width:80%;height:80%;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 60%)}
+
 @media(min-width:640px){main{max-width:600px;margin:0 auto}}
 </style>
 </head>
@@ -343,6 +385,15 @@ nav.tabbar{
           <div class="clock-city"><svg class="icon-svg" style="width:14px;height:14px"><use href="#i-pin"/></svg><span id="clockCity">—</span></div>
         </div>
         <div class="next-alarm" id="nextAlarm" style="display:none"></div>
+      </div>
+
+      <div class="card weather-card" id="weatherCard">
+        <div class="weather-now">
+          <div class="wtemp" id="wNowTemp">--°</div>
+          <div class="wmeta"><div class="wcond" id="wNowCond">—</div><div class="sub" id="wNowCity">—</div></div>
+          <div class="wemoji" id="wNowEmoji">☀️</div>
+        </div>
+        <div class="weather-week" id="wWeek"></div>
       </div>
     </section>
 
@@ -457,7 +508,11 @@ nav.tabbar{
 
       <div class="card">
         <div class="row">
-          <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-size:26px;flex:none" id="avatar">🕐</div>
+          <div class="avatar-wrap">
+            <div id="avatar">🕐</div>
+            <div class="avatar-cam">📷</div>
+            <input type="file" id="avatarFile" accept="image/*" hidden>
+          </div>
           <div class="grow">
             <div class="field" style="margin:0">
               <label>Seu nome</label>
@@ -465,7 +520,7 @@ nav.tabbar{
             </div>
           </div>
         </div>
-        <div class="hint">Login com Google e sincronização na nuvem chegam na próxima versão (Firebase). Por ora tudo fica salvo no seu dispositivo. <span class="badge">Premium em breve</span></div>
+        <div class="hint">Toque na foto para escolher uma imagem. Login com Google e sincronização na nuvem chegam na próxima versão (Firebase). Por ora tudo fica salvo no seu dispositivo. <span class="badge">Premium em breve</span></div>
       </div>
 
       <div class="card">
@@ -503,7 +558,7 @@ nav.tabbar{
           <button class="btn sm" id="installBtn">Instalar</button></div>
       </div>
 
-      <div class="hint" style="text-align:center;margin-top:24px">TimeX v1.0 · PWA offline-first · feito com ♥</div>
+      <div class="hint" style="text-align:center;margin-top:24px">TimeX — Feito com ❤️ Ncodexx</div>
     </section>
   </main>
 
@@ -559,7 +614,7 @@ nav.tabbar{
 const Store = (() => {
   const KEY = 'timex.state.v1';
   const defaults = {
-    settings:{ h24:false, showSec:true, vibrate:true, firstDay:0, name:'' },
+    settings:{ h24:false, showSec:true, vibrate:true, firstDay:0, name:'', avatarImage:null },
     theme:{ mode:'dark', accent:'#6D5EF6', accent2:'#F45B9C', clockStyle:'digital',
             font:'Sora', bg:'grad-aurora', bgImage:null,
             blur:0, bright:100, contrast:100, sat:100, dim:0, glass:55, glassBlur:22 },
@@ -586,6 +641,9 @@ const $ = (s,r=document)=>r.querySelector(s);
 const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
 const uid = ()=>Math.random().toString(36).slice(2,9);
 const pad = n=>String(n).padStart(2,'0');
+// RNG determinístico por dia (para clima/passos simulados estáveis)
+function mulberry32(a){ return function(){ a|=0;a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const daySeed = d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
 const vibrate = ms=>{ if(Store.get().settings.vibrate && navigator.vibrate) navigator.vibrate(ms); };
 
 let toastTimer;
@@ -626,7 +684,8 @@ const Themes = (()=>{
   ];
   const FONTS = [['Sora','Sora'],['Inter','Inter'],['Orbitron','Orbitron'],['DM Mono','DM Mono'],['Poppins','Poppins']];
   const STYLES = [['digital','Digital'],['analog','Analógico'],['flip','Flip'],['led','LED'],
-                  ['neon','Neon'],['amoled','AMOLED'],['min','Minimal'],['retro','Retrô']];
+                  ['neon','Neon'],['amoled','AMOLED'],['min','Minimal'],['retro','Retrô'],
+                  ['kids','Kids'],['playful','Fun'],['aurora','Aurora']];
   const BGS = {
     'grad-aurora':'linear-gradient(160deg,#6D5EF6,#8A57F0 45%,#F45B9C)',
     'grad-night':'linear-gradient(160deg,#0F2027,#203A43,#2C5364)',
@@ -738,7 +797,7 @@ const Clock = (()=>{
   }
   function buildChips(){
     const c=$('#clockStyleChips'); c.innerHTML='';
-    [['digital','Digital'],['analog','Analógico'],['flip','Flip'],['led','LED'],['neon','Neon'],['amoled','AMOLED'],['min','Minimal'],['retro','Retrô']]
+    [['digital','Digital'],['analog','Analógico'],['flip','Flip'],['led','LED'],['neon','Neon'],['amoled','AMOLED'],['min','Minimal'],['retro','Retrô'],['kids','Kids'],['playful','Fun'],['aurora','Aurora']]
     .forEach(([id,label])=>{
       const p=document.createElement('button'); p.className='pill'+(id===style?' active':'');
       p.textContent=label;
@@ -755,10 +814,17 @@ const Clock = (()=>{
     return { h:s.h24?pad(h):String(h), m:pad(m), s:pad(sec), ampm, showSec:s.showSec };
   }
 
+  function hhmm(d){ const s=Store.get().settings; let h=d.getHours(); if(!s.h24) h=h%12||12; return pad(h)+':'+pad(d.getMinutes()); }
+  function shortDate(d){ return `${DAYS[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}`; }
+  function stepsFor(d){ const r=mulberry32(daySeed(d))(); const mins=d.getHours()*60+d.getMinutes(); return Math.floor(mins/1440*(5000+r*7000)); }
+
   function render(){
     const d=new Date(); const f=fmt(d);
     if(style==='analog'){ renderAnalog(d); }
     else if(style==='flip'){ renderFlip(f); }
+    else if(style==='kids'){ renderKids(d); }
+    else if(style==='playful'){ renderPlayful(d); }
+    else if(style==='aurora'){ renderAurora(d,f); }
     else {
       timeEl.innerHTML = `${f.h}:${f.m}`
         + (f.showSec?`<span class="sec">${f.s}</span>`:'')
@@ -776,6 +842,51 @@ const Clock = (()=>{
       `<div class="flip-group">${cell(f.m)}</div>`+
       (f.showSec?`<span class="flip-colon">:</span><div class="flip-group">${cell(f.s)}</div>`:'')+
       (f.ampm?`<span class="ampm" style="align-self:center;font-size:.4em;color:var(--muted);margin-left:6px">${f.ampm}</span>`:'');
+  }
+
+  function renderKids(d){
+    // cena ilustrada com mascote (koala) — inspirada em relógios infantis
+    timeEl.innerHTML = `<div class="kids-card">
+      <svg viewBox="0 0 300 276" preserveAspectRatio="xMidYMid slice">
+        <circle cx="256" cy="42" r="20" fill="#FFE066"/>
+        <g stroke="#FFE066" stroke-width="4" stroke-linecap="round" opacity=".85">
+          <line x1="256" y1="6" x2="256" y2="16"/><line x1="286" y1="42" x2="296" y2="42"/>
+          <line x1="278" y1="20" x2="285" y2="13"/><line x1="278" y1="64" x2="285" y2="71"/>
+        </g>
+        <path d="M0 206 Q80 168 160 198 T300 190 V276 H0 Z" fill="#7ec850"/>
+        <path d="M0 234 Q90 206 180 232 T300 224 V276 H0 Z" fill="#5aa73f"/>
+        <g transform="translate(40,150)">
+          <circle cx="6" cy="4" r="13" fill="#9b86d8"/><circle cx="52" cy="4" r="13" fill="#9b86d8"/>
+          <circle cx="6" cy="4" r="6.5" fill="#c9bdf0"/><circle cx="52" cy="4" r="6.5" fill="#c9bdf0"/>
+          <circle cx="29" cy="26" r="25" fill="#b3a2e6"/>
+          <circle cx="20" cy="24" r="3.4" fill="#2b2540"/><circle cx="38" cy="24" r="3.4" fill="#2b2540"/>
+          <ellipse cx="29" cy="33" rx="6.5" ry="5" fill="#6b5aa0"/>
+          <path d="M22 40 Q29 45 36 40" stroke="#6b5aa0" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <g transform="translate(29,60)"><circle r="4.5" fill="#ffd93b"/>
+            <g fill="#fff">${[0,72,144,216,288].map(a=>`<circle cx="${Math.cos(a*Math.PI/180)*9}" cy="${Math.sin(a*Math.PI/180)*9}" r="4"/>`).join('')}</g>
+            <circle r="3.5" fill="#ffb703"/><rect x="-1.5" y="4" width="3" height="16" fill="#5aa73f"/></g>
+        </g>
+      </svg>
+      <div class="kids-time">${hhmm(d)}</div>
+      <div class="kids-date">${shortDate(d)}</div>
+      <div class="kids-steps">👟 ${stepsFor(d)}</div>
+    </div>`;
+  }
+
+  function renderPlayful(d){
+    timeEl.innerHTML = `<div class="playful-card">
+      <div class="playful-dot"></div>
+      <div class="playful-char">🧸</div>
+      <div class="playful-time">${hhmm(d)}</div>
+      <div class="playful-date">${pad(d.getDate())} ${DAYS[d.getDay()].toUpperCase()}</div>
+    </div>`;
+  }
+
+  function renderAurora(d,f){
+    timeEl.innerHTML = `<div class="aurora-card">
+      <div class="at">${f.h}:${f.m}${f.showSec?`<span class="as"> ${f.s}</span>`:''}</div>
+      <div class="ad">${DAYS_FULL[d.getDay()]}, ${d.getDate()}/${pad(d.getMonth()+1)}</div>
+    </div>`;
   }
 
   function renderAnalog(d){
@@ -858,7 +969,7 @@ const Alarms = (()=>{
 
   function edit(a){
     const isNew=!a;
-    const m = a || { id:uid(), time:'07:00', name:'', days:[1,2,3,4,5], color:COLORS[0], emoji:'⏰', on:true, snooze:true, snoozeMin:5, volume:80 };
+    const m = a || { id:uid(), time:'07:00', name:'', days:[1,2,3,4,5], color:COLORS[0], emoji:'⏰', on:true, snooze:true, snoozeMin:5, volume:80, sound:null, soundName:'' };
     openSheet(`
       <div class="sheet-grab"></div>
       <h2>${isNew?'Novo alarme':'Editar alarme'}</h2>
@@ -869,6 +980,15 @@ const Alarms = (()=>{
       </div>
       <div class="field"><label>Emoji</label><div class="emoji-row" id="aEmoji">${EMOJIS.map(e=>`<span class="${e===m.emoji?'on':''}">${e}</span>`).join('')}</div></div>
       <div class="field"><label>Cor</label><div class="swatches" id="aColor">${COLORS.map(c=>`<div class="sw${c===m.color?' active':''}" style="background:${c}" data-c="${c}"></div>`).join('')}</div></div>
+      <div class="field"><label>Som do alarme</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn ghost sm" id="aSoundPick" type="button">🎵 Abrir som…</button>
+          <button class="btn ghost sm" id="aSoundTest" type="button">▶︎ Testar</button>
+          <button class="btn ghost sm" id="aSoundClear" type="button">Padrão</button>
+        </div>
+        <div class="sub" id="aSoundName" style="margin-top:6px">${m.soundName? '🎵 '+m.soundName : 'Bipe padrão'}</div>
+        <input type="file" id="aSoundFile" accept="audio/*" hidden>
+      </div>
       <div class="row" style="margin:14px 0"><div class="grow"><div class="row-title">Soneca</div></div>
         <label class="switch"><input type="checkbox" id="aSnooze" ${m.snooze?'checked':''}><span class="track"></span><span class="thumb"></span></label></div>
       <div class="field"><label>Duração da soneca (min)</label><input type="number" id="aSnoozeMin" value="${m.snoozeMin}" min="1" max="60"></div>
@@ -876,13 +996,29 @@ const Alarms = (()=>{
       <button class="btn block" id="aSave" style="margin-top:10px">${isNew?'Criar alarme':'Salvar'}</button>
       ${isNew?'':'<button class="btn danger block sm" id="aDel" style="margin-top:10px">Excluir alarme</button>'}
     `);
-    let sel={days:[...m.days], emoji:m.emoji, color:m.color};
+    let sel={days:[...m.days], emoji:m.emoji, color:m.color, sound:m.sound||null, soundName:m.soundName||''};
     $$('#aDays .day').forEach(d=>d.onclick=()=>{ const i=+d.dataset.d; d.classList.toggle('on'); if(sel.days.includes(i)) sel.days=sel.days.filter(x=>x!==i); else sel.days.push(i); });
     $$('#aEmoji span').forEach(s=>s.onclick=()=>{ $$('#aEmoji span').forEach(x=>x.classList.remove('on')); s.classList.add('on'); sel.emoji=s.textContent; });
     $$('#aColor .sw').forEach(s=>s.onclick=()=>{ $$('#aColor .sw').forEach(x=>x.classList.remove('active')); s.classList.add('active'); sel.color=s.dataset.c; });
+    // som personalizado
+    $('#aSoundPick').onclick=()=>$('#aSoundFile').click();
+    $('#aSoundFile').onchange=e=>{
+      const f=e.target.files[0]; if(!f) return;
+      if(f.size > 2*1024*1024){ toast('Áudio muito grande (máx ~2MB)'); return; }
+      const r=new FileReader(); r.onload=()=>{ sel.sound=r.result; sel.soundName=f.name; $('#aSoundName').textContent='🎵 '+f.name; toast('Som selecionado'); };
+      r.readAsDataURL(f);
+    };
+    $('#aSoundTest').onclick=()=>{
+      const vol=(+$('#aVol').value)/100;
+      if(sel.sound) AlarmAudio.preview(sel.sound,vol); else Sound.beep(vol);
+      setTimeout(()=>{ AlarmAudio.stop(); Sound.stop(); },2500);
+    };
+    $('#aSoundClear').onclick=()=>{ AlarmAudio.stop(); Sound.stop(); sel.sound=null; sel.soundName=''; $('#aSoundName').textContent='Bipe padrão'; };
     $('#aSave').onclick=()=>{
+      AlarmAudio.stop(); Sound.stop();
       m.time=$('#aTime').value; m.name=$('#aName').value.trim();
       m.days=sel.days.sort(); m.emoji=sel.emoji; m.color=sel.color;
+      m.sound=sel.sound; m.soundName=sel.soundName;
       m.snooze=$('#aSnooze').checked; m.snoozeMin=+$('#aSnoozeMin').value||5; m.volume=+$('#aVol').value; m.on=true;
       if(isNew) list().push(m);
       Store.save(); closeSheet(); render(); toast(isNew?'Alarme criado ⏰':'Alarme salvo');
@@ -921,15 +1057,16 @@ const Alarms = (()=>{
   }
   function fire(a){
     Notify.show(`⏰ ${a.name||'Alarme'}`, `${a.time} • toque para abrir`);
-    Sound.beep(a.volume/100);
+    if(a.sound) AlarmAudio.play(a.sound, (a.volume||80)/100); else Sound.beep((a.volume||80)/100);
     $('#fireEmoji').textContent=a.emoji||'';
     $('#fireTime').textContent=a.time;
     $('#fireName').textContent=a.name||'Alarme';
     const fireEl=$('#alarmFire'); fireEl.classList.add('show');
     if(navigator.vibrate) navigator.vibrate([600,300,600,300,600]);
-    $('#fireDismiss').onclick=()=>{ Sound.stop(); navigator.vibrate&&navigator.vibrate(0); fireEl.classList.remove('show'); };
+    const stopAll=()=>{ Sound.stop(); AlarmAudio.stop(); navigator.vibrate&&navigator.vibrate(0); };
+    $('#fireDismiss').onclick=()=>{ stopAll(); fireEl.classList.remove('show'); };
     $('#fireSnooze').onclick=()=>{
-      Sound.stop(); navigator.vibrate&&navigator.vibrate(0); fireEl.classList.remove('show');
+      stopAll(); fireEl.classList.remove('show');
       if(a.snooze){ setTimeout(()=>fire(a), (a.snoozeMin||5)*60000); toast(`Soneca de ${a.snoozeMin} min`); }
     };
   }
@@ -952,6 +1089,15 @@ const Sound = (()=>{
   function beep(vol=.6){ Sound.vol=Math.max(.05,vol); try{ tone(); }catch{} }
   function stop(){ clearInterval(loopT); try{ osc&&osc.stop(); }catch{} osc=null; }
   return { beep, stop, vol:.6 };
+})();
+
+/* ------------------------------ AlarmAudio (som personalizado) -- */
+const AlarmAudio = (()=>{
+  let el;
+  function play(data,vol=.8){ stop(); try{ el=new Audio(data); el.loop=true; el.volume=Math.min(1,Math.max(0,vol)); el.play().catch(()=>{}); }catch{} }
+  function preview(data,vol=.8){ stop(); try{ el=new Audio(data); el.volume=Math.min(1,Math.max(0,vol)); el.play().catch(()=>{}); }catch{} }
+  function stop(){ if(el){ try{ el.pause(); el.currentTime=0; }catch{} el=null; } }
+  return { play, preview, stop };
 })();
 
 /* ------------------------------ Stopwatch ----------------------- */
@@ -1150,18 +1296,64 @@ const Notify = (()=>{
   return { refresh, ask, show, bind };
 })();
 
+/* ------------------------------ Weather (simulado) -------------- */
+const Weather = (()=>{
+  const CONDS={ sol:{e:'☀️',n:'Ensolarado'}, nublado:{e:'⛅',n:'Parcialmente nublado'}, chuva:{e:'🌧️',n:'Chuva'}, frio:{e:'❄️',n:'Frio'} };
+  function forecast(){
+    const base=new Date(); base.setHours(0,0,0,0);
+    const days=[];
+    for(let i=0;i<7;i++){
+      const d=new Date(base); d.setDate(base.getDate()+i);
+      const rnd=mulberry32(daySeed(d)); const r1=rnd(), r2=rnd(), r3=rnd();
+      const tmax=Math.round(20+r1*12);        // 20..32°
+      const tmin=Math.round(tmax-4-r2*6);     // ~tmax-4..-10
+      let cond = tmax<=18?'frio' : r3<0.5?'sol' : r3<0.8?'nublado' : 'chuva';
+      days.push({d,tmax,tmin,cond});
+    }
+    return days;
+  }
+  function nowTemp(t){
+    const now=new Date(); const frac=(now.getHours()+now.getMinutes()/60)/24;
+    const warm=Math.max(0,Math.sin((frac-0.23)*Math.PI)); // pico ~15h
+    return Math.round(t.tmin + (t.tmax-t.tmin)*warm);
+  }
+  function render(){
+    if(!$('#wWeek')) return;
+    const days=forecast(); const c=CONDS[days[0].cond];
+    $('#wNowTemp').textContent=nowTemp(days[0])+'°';
+    $('#wNowEmoji').textContent=c.e;
+    $('#wNowCond').textContent=c.n;
+    let city='—'; try{ city=Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop().replace(/_/g,' '); }catch{}
+    $('#wNowCity').textContent=city+' · simulado';
+    $('#wWeek').innerHTML=days.map((x,i)=>`<div class="wday${i===0?' today':''}"><div class="d">${i===0?'Hoje':DAYS[x.d.getDay()]}</div><div class="e">${CONDS[x.cond].e}</div><div class="h">${x.tmax}°</div><div class="l">${x.tmin}°</div></div>`).join('');
+  }
+  return { render };
+})();
+
 /* ------------------------------ Profile & settings -------------- */
 const Profile = (()=>{
+  function paintAvatar(){
+    const s=Store.get().settings; const av=$('#avatar');
+    if(s.avatarImage){ av.style.backgroundImage=`url(${s.avatarImage})`; av.textContent=''; }
+    else { av.style.backgroundImage=''; av.textContent = s.name? s.name.trim()[0].toUpperCase() : '🕐'; }
+  }
   function render(){
     const s=Store.get().settings;
     $('#userName').value=s.name||'';
-    $('#avatar').textContent = s.name? s.name.trim()[0].toUpperCase() : '🕐';
+    paintAvatar();
     $('#set24h').checked=s.h24; $('#setSec').checked=s.showSec; $('#setVibrate').checked=s.vibrate;
     $('#setFirstDay').value=s.firstDay;
     Notify.refresh();
   }
   function bind(){
-    $('#userName').oninput=e=>{ Store.get().settings.name=e.target.value; Store.save(); $('#avatar').textContent=e.target.value?e.target.value.trim()[0].toUpperCase():'🕐'; };
+    $('#userName').oninput=e=>{ Store.get().settings.name=e.target.value; Store.save(); paintAvatar(); };
+    $('#avatar').onclick=()=>$('#avatarFile').click();
+    $('#avatarFile').onchange=e=>{
+      const f=e.target.files[0]; if(!f) return;
+      if(f.size > 3*1024*1024){ toast('Imagem muito grande (máx ~3MB)'); return; }
+      const r=new FileReader(); r.onload=()=>{ Store.get().settings.avatarImage=r.result; Store.save(); paintAvatar(); toast('Foto atualizada 📸'); };
+      r.readAsDataURL(f);
+    };
     $('#set24h').onchange=e=>{ Store.get().settings.h24=e.target.checked; Store.save(); Clock.render(); };
     $('#setSec').onchange=e=>{ Store.get().settings.showSec=e.target.checked; Store.save(); Clock.render(); };
     $('#setVibrate').onchange=e=>{ Store.get().settings.vibrate=e.target.checked; Store.save(); vibrate(10); };
@@ -1207,10 +1399,13 @@ function boot(){
   Notify.bind();
   Profile.bind(); Profile.render();
   Backup.bind();
+  Weather.render();
   $('#addAlarm').onclick=()=>Alarms.edit(null);
 
   // motor de alarmes: checa a cada segundo (com app aberto)
   setInterval(Alarms.checkFire, 1000);
+  // clima: atualiza a cada 5 min
+  setInterval(Weather.render, 5*60*1000);
 
   // registra SW
   if('serviceWorker' in navigator){ navigator.serviceWorker.register('timex-sw.js').catch(()=>{}); }
